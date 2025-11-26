@@ -19,7 +19,8 @@ using namespace std;
 // Constantes para el tamaño de las celdas y la ventana
 const int GRID_SIZE = 3;
 int cellSize; // Se calculará dinámicamente
-int windowSize = 800; // Tamaño fijo de ventana
+int windowSize = 900; // Tamaño reducido para mejor aspecto
+Font fontArial("Pong-Game.otf"); // Fuente global
 
 // Clase para representar un estado del puzzle
 class EstadoPuzzle {
@@ -502,10 +503,7 @@ int main() {
     // Calcular tamaño de celdas para que el tablero ocupe toda la ventana
     cellSize = windowSize / GRID_SIZE;
     
-    RenderWindow window(VideoMode({800, 800 + 100}), "8-Puzzle Game", Style::Close);
-    
-    // Cargar fuente
-    Font fontArial("arial.ttf");
+    RenderWindow window(VideoMode({windowSize, windowSize + 80}), "8-Puzzle Game", Style::Close);
 
     Music musicaFondo;
     if (musicaFondo.openFromFile("music.mp3")) {
@@ -513,7 +511,7 @@ int main() {
         musicaFondo.play();
     }
 
-    //Agregar icono
+    // Agregar icono
     auto image = Image{};
     if (!image.loadFromFile("fondo.png")){
         cerr << "No se pudo cargar la imagen del icono." << endl;
@@ -641,80 +639,82 @@ int main() {
         // Dibujar
         window.clear(Color::White);
 
-        // Dibujar tablero - ahora ocupa toda la ventana
+        // Dibujar tablero con nuevo diseño
         auto tablero = juego.getTableroActual();
         for (int i = 0; i < GRID_SIZE; i++) {
             for (int j = 0; j < GRID_SIZE; j++) {
-                RectangleShape cell(Vector2f(cellSize - 2, cellSize - 2));
-                cell.setPosition(Vector2f(static_cast<float>(j * cellSize + 1), static_cast<float>(i * cellSize + 1)));
+                RectangleShape cell(Vector2f(cellSize - 4, cellSize - 4));
+                cell.setPosition(Vector2f(static_cast<float>(j * cellSize + 2), static_cast<float>(i * cellSize + 2)));
                 
-                // Colores alternados para mejor visibilidad
-                if ((i + j) % 2 == 0) {
-                    cell.setFillColor(Color(200, 230, 255)); // Azul claro
+                // Colores similares a la imagen proporcionada
+                if (tablero[i][j] != 0) {
+                    cell.setFillColor(Color(255, 255, 200)); // Fondo amarillo claro para piezas
                 } else {
-                    cell.setFillColor(Color(150, 200, 255)); // Azul medio
+                    cell.setFillColor(Color(240, 240, 240)); // Fondo gris para espacio vacío
                 }
                 
                 cell.setOutlineThickness(2);
-                cell.setOutlineColor(Color::Blue);
+                cell.setOutlineColor(Color(100, 100, 100)); // Borde gris
                 
                 window.draw(cell);
 
                 // Dibujar números (excepto el espacio vacío)
-                if (tablero[i][j] != 0)
-                {
+                if (tablero[i][j] != 0) {
                     Text text(fontArial);
                     text.setFont(fontArial);
                     text.setString(to_string(tablero[i][j]));
-                    text.setCharacterSize(cellSize / 3);
+                    text.setCharacterSize(cellSize / 2); // Texto más grande
                     text.setFillColor(Color::Black);
+                    text.setStyle(Text::Bold);
 
-                    // Posición simple centrada aproximadamente
+                    // Centrar mejor el texto
+                    FloatRect textBounds = text.getLocalBounds();
+                    float charHeight = static_cast<float>(text.getCharacterSize());
                     text.setPosition(
                         Vector2f(
-                            j * cellSize + cellSize / 3.f,
-                            i * cellSize + cellSize / 4.f));
+                            j * cellSize + (cellSize - textBounds.size.x) / 2.f - textBounds.position.x,
+                            i * cellSize + (cellSize - charHeight) / 2.f - textBounds.position.y - 5.f));
                     window.draw(text);
                 }
             }
         }
 
-        // Dibujar información en la parte inferior
-        RectangleShape panelInfo(Vector2f(windowSize, 100));
+        // Dibujar información en la parte inferior (más compacto)
+        RectangleShape panelInfo(Vector2f(windowSize, 80));
         panelInfo.setPosition(Vector2f(0.f, static_cast<float>(windowSize)));
-        panelInfo.setFillColor(Color(240, 240, 240));
+        panelInfo.setFillColor(Color(50, 50, 50)); // Color de fondo gris
         window.draw(panelInfo);
 
         Text infoText(fontArial);
         infoText.setFont(fontArial);
         infoText.setString(mensaje);
-        infoText.setCharacterSize(20);
-        infoText.setFillColor(Color::Black);
-        infoText.setPosition(Vector2f(10.f, windowSize + 10.f));
+        infoText.setCharacterSize(18);
+        infoText.setFillColor(Color::White);
+        infoText.setPosition(Vector2f(10.f, windowSize + 5.f));
         window.draw(infoText);
 
         Text movText(fontArial);
         movText.setFont(fontArial);
         movText.setString("Movimientos: " + to_string(juego.getMovimientosRealizados()));
         movText.setCharacterSize(16);
-        movText.setFillColor(Color::Black);
-        movText.setPosition(Vector2f(10.f, windowSize + 40.f));
+        movText.setFillColor(Color::White);
+        movText.setPosition(Vector2f(10.f, windowSize + 30.f));
         window.draw(movText);
 
         Text modText(fontArial);
         modText.setFont(fontArial);
         modText.setString("Modo: " + string(modoManual ? "Manual" : "Inteligente") + " (M para cambiar)");
         modText.setCharacterSize(16);
-        modText.setFillColor(Color::Black);
-        modText.setPosition(Vector2f(10.f, windowSize + 65.f));
+        modText.setFillColor(Color::White);
+        modText.setPosition(Vector2f(10.f, windowSize + 50.f));
         window.draw(modText);
 
         Text jugadorText(fontArial);
         jugadorText.setFont(fontArial);
         jugadorText.setString("Jugador: " + nombreJugador);
         jugadorText.setCharacterSize(16);
-        jugadorText.setFillColor(Color::Black);
-        jugadorText.setPosition(Vector2f(windowSize - 200.f, windowSize + 40.f));
+        jugadorText.setFillColor(Color::White);
+        jugadorText.setPosition(Vector2f(windowSize - 200.f, windowSize + 30.f));
         window.draw(jugadorText);
 
         window.display();
